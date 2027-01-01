@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Marcador">
+<meta name="theme-color" content="#f3f5fb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Marcador para Azul</title>
+<style>
+@font-face{font-family:Manrope;src:url(manrope.woff2) format('woff2');font-weight:200 800;font-display:swap}
+:root{--ink:#16213e;--mute:#5b6580;--line:#e1e6f2;--acc:#2148c0;--card:#fff;--bad:#c93545;--gold:#ffbe2e;--ease:cubic-bezier(.2,.8,.2,1);color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#f3f5fb}
+body{margin:0;min-height:100vh;font:500 16px/1.45 Manrope,-apple-system,sans-serif;color:var(--ink);padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 150px);max-width:520px;margin-inline:auto}
+h1{color:var(--acc);font-size:2rem;line-height:1.2;font-weight:800;letter-spacing:-.035em;margin:4px 0 12px}
+h2{font-size:1rem;font-weight:700;letter-spacing:-.01em;margin:0 0 10px}p{margin:8px 0 0}.mute{color:var(--mute);font-size:.85rem}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 14px;touch-action:manipulation;transition:transform 80ms var(--ease),opacity 150ms}
+button:active{transform:scale(.93)}button:disabled{opacity:.35}
+.main{background:var(--acc);color:#fff;border:0;font-weight:700;width:100%;margin-top:10px;min-height:52px;}
+.card{background:var(--card);border-radius:24px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px #16213e0a,0 8px 24px #16213e0d}
+input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:8px 14px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-bottom:12px}
+.tabs button{position:relative;padding:8px 2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.9rem}
+.tabs b{display:block;font-size:1.7rem;line-height:1.1}
+.tabs .on{background:var(--acc);border-color:var(--acc);color:#fff}
+.av{color:#fff;display:grid;place-items:center;width:30px;height:30px;margin:0 auto 2px;border-radius:50%;font-weight:800}
+.p0{background:#2f62e0}.p1{background:#c93545}.p2{background:#0f7c72}.p3{background:#8b5cf6}
+.tabs u{position:absolute;right:6px;top:6px;text-decoration:none;font-weight:800;color:var(--gold);animation:rise 1.8s var(--ease) forwards}
+@keyframes rise{0%{transform:translateY(14px);opacity:0}25%,70%{transform:none;opacity:1}100%{transform:translateY(-10px);opacity:0}}
+.wall{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:9px;border-radius:18px;padding:0}
+.c0{--c:#2f62e0}.c1{--c:#ffbe2e}.c2{--c:#dc4150}.c3{--c:#2a3350}.c4{--c:#2cc4b2}
+.t{aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:14px;position:relative;font-size:1.6rem;background:color-mix(in srgb,var(--c) 10%,#fff);color:color-mix(in srgb,var(--c) 70%,#16213e)}
+.t:disabled{opacity:1}
+.t.new,.t.old{color:#fff;background:var(--c)}.t.c1.new,.t.c1.old,.t.c4.new,.t.c4.old{color:#16213e}
+.t.new{outline:2px solid var(--c);outline-offset:2px;box-shadow:0 6px 14px color-mix(in srgb,var(--c) 40%,transparent)}
+.t.new.in{animation:drop 350ms var(--ease)}
+@keyframes drop{from{transform:scale(1.4) rotate(-12deg);opacity:0}}
+.t i{position:absolute;right:-5px;top:-7px;min-width:22px;border-radius:11px;background:#16213e;border:2px solid #fff;color:#fff;font:800 .75rem/22px Manrope,system-ui;font-style:normal;text-shadow:none}
+.t.old::after{content:"✓";position:absolute;right:4px;bottom:0;font-size:.75rem}
+.floor{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.floor button{padding:0;font-weight:700;font-size:.95rem}
+.floor .on{background:var(--bad);border-color:var(--bad);color:#fff}
+.dock{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:auto;padding:12px 14px calc(env(safe-area-inset-bottom) + 12px);background:#fff;border-top:1px solid var(--line);border-radius:22px 22px 0 0;font-size:.9rem;z-index:3}
+em{font-style:normal;font-weight:800;color:#0f8a5f}em.neg{color:var(--bad)}
+strong{font-size:1.6rem;color:var(--acc);margin-left:4px}
+.sum{width:100%;border-collapse:collapse}.sum td{padding:4px 0}.sum td+td{text-align:right}
+.cup{font-size:4.5rem;text-align:center;animation:drop 600ms var(--ease)}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.confetti i{position:absolute;top:-20px;width:9px;height:15px;opacity:0;animation:fall 2.8s ease-in 2}
+@keyframes fall{0%{transform:none;opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:.8}}
+#toast{position:fixed;z-index:4;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 8px);max-width:492px;margin:auto;background:#16213e;color:#fff;border-radius:16px;padding:6px 6px 6px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 30px #0008;animation:down 200ms var(--ease)}
+#toast[hidden]{display:none}#toast button{border-color:#fff4}
+@keyframes down{from{transform:translateY(-20px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}button:active{transform:none;opacity:.7}.confetti,.tabs u{display:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status" hidden></div>
+<script>
+const KEY='azul-v1', PEN=[0,1,2,4,6,8,11,14], MARK=['●','▲','■','◆','✚'];
+const COLORS=['Azul','Amarillo','Rojo','Negro','Turquesa'];
+const color=i=>(i%5 - (i/5|0) + 5)%5;
+const $=document.getElementById('app'), toastEl=document.getElementById('toast');
+let S=null, names=['',''], tab=0, undo=null, fresh=-1, gain=null, timer, storageOk=true;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S;names=d.names||names}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,names}))}catch(e){if(storageOk){storageOk=false;toast('No se puede guardar en este navegador')}}}
+const copy=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* Reglas */
+function tilePoints(w,i){
+  const r=i/5|0,c=i%5;
+  const run=(dr,dc)=>{let n=0,y=r+dr,x=c+dc;while(y>=0&&y<5&&x>=0&&x<5&&w[y*5+x]){n++;y+=dr;x+=dc}return n};
+  const h=1+run(0,-1)+run(0,1), v=1+run(-1,0)+run(1,0);
+  return h===1&&v===1?1:(h>1?h:0)+(v>1?v:0);
+}
+function preview(p){
+  const w=p.wall.slice(),each={};let pts=0;
+  [...p.pending].sort((a,b)=>a-b).forEach(i=>{w[i]=1;each[i]=tilePoints(w,i);pts+=each[i]});
+  const pen=PEN[p.floor];
+  return {wall:w,each,pts,pen,total:Math.max(0,p.score+pts-pen)};
+}
+const five=[0,1,2,3,4];
+function bonus(w){
+  const rows=five.filter(r=>five.every(c=>w[r*5+c])).length;
+  const cols=five.filter(c=>five.every(r=>w[r*5+c])).length;
+  const cols5=five.filter(k=>w.filter((v,i)=>v&&color(i)===k).length===5).length;
+  return {rows,cols,colors:cols5,total:rows*2+cols*7+cols5*10};
+}
+
+/* Pantallas */
+function setup(){
+  return `<h1>Marcador para Azul</h1><div class="card"><h2>Jugadores</h2>
+  ${names.map((n,i)=>`<input data-name="${i}" value="${esc(n)}" placeholder="Jugador ${i+1}" aria-label="Nombre del jugador ${i+1}" maxlength="14" autocomplete="off">`).join('')}
+  <div class="row"><button data-a="less" ${names.length<3?'disabled':''}>− Quitar</button><button data-a="more" ${names.length>3?'disabled':''}>+ Añadir</button></div>
+  <button class="main" data-a="start">Empezar partida</button></div>
+  <p class="mute">Al final de cada ronda, marca en el mural las fichas que cada jugador coloca y sus fichas en el suelo. Los puntos se calculan solos.</p>`;
+}
+function game(){
+  const p=S.players[tab], v=preview(p);
+  return `<div class="row"><h1>Ronda ${S.round}</h1><button data-a="new">Nueva partida</button></div>
+  <div class="tabs">${S.players.map((q,i)=>`<button data-tab="${i}" class="${i===tab?'on':''}" aria-pressed="${i===tab}"><span class="av p${i}">${esc([...q.name][0].toUpperCase())}</span>${esc(q.name)}<b>${q.score}</b>${gain&&gain[i]?`<u>${gain[i]>0?'+':''}${gain[i]}</u>`:''}</button>`).join('')}</div>
+  <div class="card"><h2>Mural de ${esc(p.name)}</h2><div class="wall">${p.wall.map((old,i)=>{
+    const nw=p.pending.includes(i), k=color(i);
+    return `<button class="t c${k} ${old?'old':nw?'new':''} ${i===fresh?'in':''}" data-cell="${i}" ${old?'disabled':''} aria-pressed="${!!(old||nw)}" aria-label="${COLORS[k]}, fila ${(i/5|0)+1}, columna ${i%5+1}">${MARK[k]}${nw?`<i>+${v.each[i]}</i>`:''}</button>`}).join('')}</div>
+  <p class="mute">Toca las fichas nuevas de esta ronda (una por fila como máximo).</p></div>
+  <div class="card"><h2>Fichas en el suelo (incluye la de jugador inicial)</h2>
+  <div class="floor">${[1,2,3,4,5,6,7].map(n=>`<button data-floor="${n}" class="${n<=p.floor?'on':''}" aria-label="${n} fichas en el suelo">−${PEN[n]-PEN[n-1]}</button>`).join('')}</div>
+  <p class="mute">Toca hasta la última casilla ocupada. Tócala otra vez para quitarla.</p></div>
+  <div class="dock"><div class="row"><span><em>+${v.pts}</em> fichas · <em class="neg">−${v.pen}</em> suelo</span><span>Quedará con <strong>${v.total}</strong></span></div>
+  <button class="main" data-a="close">Cerrar ronda de todos</button></div>`;
+}
+function end(){
+  const res=S.players.map(p=>{const b=bonus(p.wall);return{p,b,total:p.score+b.total}}).sort((a,b)=>b.total-a.total||b.b.rows-a.b.rows);
+  const win=res.filter(r=>r.total===res[0].total&&r.b.rows===res[0].b.rows);
+  const conf=Array.from({length:40},(_,i)=>`<i style="left:${i*37%100}%;background:${['#2f62e0','#ffbe2e','#c93545','#2a3350','#0f7c72'][i%5]};animation-delay:${i%10*.12}s"></i>`).join('');
+  return `<div class="confetti" aria-hidden="true">${conf}</div><div class="cup" aria-hidden="true">🏆</div><h1>${win.length>1?'Empate: ':'Gana '}${win.map(r=>esc(r.p.name)).join(' y ')}</h1>
+  ${res.map(r=>`<div class="card"><div class="row"><h2>${esc(r.p.name)}</h2><h2>${r.total} puntos</h2></div><table class="sum">
+  <tr><td>Puntos de las rondas</td><td>${r.p.score}</td></tr>
+  <tr><td>Filas completas (${r.b.rows} × 2)</td><td>+${r.b.rows*2}</td></tr>
+  <tr><td>Columnas completas (${r.b.cols} × 7)</td><td>+${r.b.cols*7}</td></tr>
+  <tr><td>Colores completos (${r.b.colors} × 10)</td><td>+${r.b.colors*10}</td></tr></table></div>`).join('')}
+  <button class="main" data-a="new">Nueva partida</button>`;
+}
+function render(){$.innerHTML=!S?setup():S.over?end():game()}
+function toast(msg,fn){
+  clearTimeout(timer);undo=fn||null;
+  toastEl.innerHTML=`<span>${esc(msg)}</span>${fn?'<button data-a="undo">Deshacer</button>':''}`;
+  toastEl.hidden=false;timer=setTimeout(()=>{toastEl.hidden=true},fn?8000:3000);
+}
+function snapshot(msg){const before=copy(S);toast(msg,()=>{S=before;tab=0})}
+
+document.addEventListener('input',e=>{if(e.target.dataset.name){names[+e.target.dataset.name]=e.target.value;save()}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.a==='undo'){undo&&undo();undo=null;toastEl.hidden=true}
+  else if(d.a==='more')names.push('');
+  else if(d.a==='less')names.pop();
+  else if(d.a==='start'){S={round:1,over:false,players:names.map((n,i)=>({name:n.trim()||'Jugador '+(i+1),score:0,wall:Array(25).fill(0),pending:[],floor:0}))};tab=0;toastEl.hidden=true;scrollTo(0,0)}
+  else if(d.a==='new'){snapshot('Partida borrada');S=null;scrollTo(0,0)}
+  else if(d.tab)tab=+d.tab;
+  else if(d.cell){const p=S.players[tab],i=+d.cell,had=p.pending.includes(i);p.pending=p.pending.filter(j=>(j/5|0)!==(i/5|0));if(!had)p.pending.push(i);toastEl.hidden=true;fresh=had?-1:i}
+  else if(d.floor){const p=S.players[tab],n=+d.floor;p.floor=p.floor===n?n-1:n;toastEl.hidden=true}
+  else if(d.a==='close'){
+    snapshot('Ronda '+S.round+' cerrada');
+    gain=S.players.map(p=>preview(p).total-p.score);
+    S.players.forEach(p=>{const v=preview(p);p.wall=v.wall;p.score=v.total;p.pending=[];p.floor=0});
+    if(S.players.some(p=>bonus(p.wall).rows))S.over=true;else S.round++;
+    tab=0;scrollTo(0,0);
+  }
+  save();render();fresh=-1;gain=null;
+});
+document.addEventListener('touchstart',()=>{},{passive:true});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
