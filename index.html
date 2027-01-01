@@ -94,8 +94,10 @@ const KEY='azul-v2', PEN=[0,1,2,4,6,8,11,14], MARK=['●','▲','■','◆','✚
 const COLORS=['Azul','Amarillo','Rojo','Negro','Turquesa'];
 const color=i=>(i%5 - (i/5|0) + 5)%5;
 const $=document.getElementById('app'), toastEl=document.getElementById('toast'), dlg=document.getElementById('dlg');
-let S=null, names=['',''], tab=0, undo=null, fresh=-1, gain=null, ask=null, timer, storageOk=true;
+const DEFAULTS=['Ale','Luz','Cris'];
+let S=null, names=[...DEFAULTS], tab=0, undo=null, fresh=-1, gain=null, ask=null, timer, storageOk=true;
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S;names=d.names}else{names=JSON.parse(localStorage.getItem('azul-v1')).names||names}}catch(e){}
+if(!names.some(n=>n.trim()))names=[...DEFAULTS];
 function save(){try{localStorage.setItem(KEY,JSON.stringify({S,names}))}catch(e){if(storageOk){storageOk=false;toast('No se puede guardar en este navegador')}}}
 const copy=o=>JSON.parse(JSON.stringify(o));
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
