@@ -72,6 +72,17 @@ dialog.sheet h2{font-size:1.4rem;outline:0;margin-top:8px}
 .plain{background:transparent;border:0;color:var(--acc);font-weight:800}
 .danger{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:800}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.confetti{display:none}}
+#app.play{display:flex;flex-direction:column;height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);min-height:600px}
+.play>*{flex:none}
+.play .board{flex:1;min-height:0}
+.play .wall{height:100%;max-width:none;grid-template-rows:repeat(5,minmax(0,1fr))}
+.play .t{aspect-ratio:auto}
+.play .main{min-height:56px}
+.tabs button{padding:6px 2px;justify-content:center;min-height:62px}.tabs span{line-height:1.5}
+.mathbox{background:var(--card);border-radius:18px;margin-bottom:8px}.mathbox .math{margin:0}
+.mathbox p{margin:0;padding:0 8px 6px;text-align:center;font-size:.8rem;font-weight:800;color:#0f7c52}
+.math.x{grid-template-columns:1fr auto 1fr auto 1fr auto 1fr auto 1.2fr}
+.mathbox p.cap{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -119,6 +130,8 @@ function bonus(w){
   const colors=five.filter(k=>w.filter((v,i)=>v&&color(i)===k).length===5).length;
   return {rows,cols,colors,total:rows*2+cols*7+colors*10};
 }
+const total=(score,w)=>score+bonus(w).total;
+function bonusText(b){return [b.rows&&b.rows+(b.rows>1?' filas':' fila'),b.cols&&b.cols+(b.cols>1?' columnas':' columna'),b.colors&&b.colors+(b.colors>1?' colores':' color')].filter(Boolean).join(', ')}
 function bonusRows(b){return `<tr><td>Filas completas (${b.rows} × 2)</td><td>+${b.rows*2}</td></tr>
   <tr><td>Columnas completas (${b.cols} × 7)</td><td>+${b.cols*7}</td></tr>
   <tr><td>Colores completos (${b.colors} × 10)</td><td>+${b.colors*10}</td></tr>`}
@@ -127,7 +140,7 @@ function bonusRows(b){return `<tr><td>Filas completas (${b.rows} × 2)</td><td>+
 const help=`<details class="card"><summary>Cómo se puntúa</summary>
   <p><b>Al colocar una ficha:</b> suelta vale 1. Si toca otras en horizontal, cuentas todas las seguidas de esa línea; en vertical, igual. Si toca en las dos, se suman ambas. Las diagonales no cuentan como contiguas.</p>
   <p><b>Suelo:</b> −1, −1, −2, −2, −2, −3, −3. El total nunca baja de 0.</p>
-  <p><b>Al final:</b> +2 por fila, +7 por columna y +10 por las 5 fichas de un color (en el mural forman una diagonal).</p>
+  <p><b>Bonus:</b> +2 por fila, +7 por columna y +10 por las 5 fichas de un color (en el mural forman una diagonal). La app los suma al conseguirlos; en el tablero se anotan al final, con el mismo resultado.</p>
   <p><b>Fin:</b> tras la ronda en la que alguien completa una fila. Desempate: más filas completas.</p></details>`;
 function setup(){
   return `<h1>Marcador para Azul</h1><div class="card"><h2>Jugadores</h2>
@@ -136,17 +149,20 @@ function setup(){
   <button class="main" data-a="start">Empezar partida</button></div>${help}`;
 }
 function game(){
-  const p=S.players[tab], v=preview(p), n=S.players.length;
+  const p=S.players[tab], v=preview(p), n=S.players.length, b=bonus(v.wall);
+  const had=total(v.base.score,v.base.wall), will=total(v.score,v.wall), extra=b.total-bonus(v.base.wall).total;
+  const lost=had+v.pts+extra-will; /* lo que el suelo quita de verdad */
   const ends=S.players.some(q=>bonus(preview(q).wall).rows);
   return `<header class="row"><h1>Ronda ${S.round}</h1>${ends?'<p class="note" role="status">Última ronda: fila completa</p>':''}<button data-a="info">Detalles</button></header>
-  <div class="tabs">${S.players.map((q,i)=>`<button data-tab="${i}" class="${i===tab?'on':''}" aria-pressed="${i===tab}"><span>${esc(q.name)}</span><b>${replay(q).score}</b></button>`).join('')}</div>
+  <div class="tabs">${S.players.map((q,i)=>`<button data-tab="${i}" class="${i===tab?'on':''}" aria-pressed="${i===tab}"><span>${esc(q.name)}</span><b>${total(replay(q).score,replay(q).wall)}</b></button>`).join('')}</div>
   <section class="board" aria-label="Mural de ${esc(p.name)}"><div class="wall">${v.wall.map((_,i)=>{
     const old=v.base.wall[i], nw=p.pending.includes(i), k=color(i);
     return `<button class="t c${k} ${old?'old':nw?'new':''} ${i===fresh?'in':''}" data-cell="${i}" aria-pressed="${!!(old||nw)}" aria-label="${COLORS[k]}, fila ${(i/5|0)+1}, columna ${i%5+1}${old?', colocada en la ronda '+v.base.at[i]:''}">${MARK[k]}${nw?`<i>+${v.each[i]}</i>`:''}</button>`}).join('')}</div></section>
   <section class="floorbox"><div class="row"><span>Suelo (resta puntos)</span><b>−${v.pen}</b></div>
   <div class="floor">${[1,2,3,4,5,6,7].map(m=>`<button data-floor="${m}" class="${m<=p.floor?'on':''}" aria-label="${m} fichas en el suelo">−${PEN[m]-PEN[m-1]}</button>`).join('')}</div></section>
-  <div class="math" aria-label="Tenía ${v.base.score}, más ${v.pts}, menos ${v.pen}, quedará con ${v.score}">
-    <div><small>Tenía</small><b>${v.base.score}</b></div>+<div class="plus"><small>Fichas</small><b>${v.pts}</b></div>−<div class="minus"><small>Suelo</small><b>${v.pen}</b></div>=<div class="total"><small>Quedará</small><b>${v.score}</b></div></div>
+  <div class="mathbox"><div class="math ${extra?'x':''}" aria-label="Tenía ${had}, más ${v.pts}, menos ${lost}, más ${extra} de bonus, quedará con ${will}">
+    <div><small>Tenía</small><b>${had}</b></div>+<div class="plus"><small>Fichas</small><b>${v.pts}</b></div>−<div class="minus"><small>Suelo</small><b>${lost}</b></div>${extra?`+<div class="plus"><small>Bonus</small><b>${extra}</b></div>`:''}=<div class="total"><small>Quedará</small><b>${will}</b></div></div>
+    ${lost<v.pen?`<p class="cap">El suelo solo quita ${lost}: no baja de 0${bonus(v.base.wall).total||extra?' ni resta bonus':''}</p>`:''}${b.total?`<p role="status">★ Incluye +${b.total} de bonus: ${bonusText(b)}</p>`:''}</div>
   ${tab<n-1?`<button class="main" data-a="next">Siguiente: ${esc(S.players[tab+1].name)}</button>`:`<button class="main" data-a="close">Cerrar ronda ${S.round} y sumar</button>`}`;
 }
 /* Lo secundario vive en una hoja aparte */
@@ -155,7 +171,7 @@ function details(){
   dlg.className='sheet';
   dlg.innerHTML=`<div class="grab" aria-hidden="true"></div><h2 tabindex="-1" autofocus>Detalles de ${esc(p.name)}</h2>
   <table class="sum">${v.list.map(t=>`<tr><td>${COLORS[color(t.i)]}, fila ${(t.i/5|0)+1} <span class="mute">${t.h<2&&t.v<2?'suelta':[t.h>1?t.h+' en horizontal':'',t.v>1?t.v+' en vertical':''].filter(Boolean).join(' + ')}</span></td><td>+${t.pts}</td></tr>`).join('')||'<tr><td class="mute">Sin fichas nuevas en esta ronda</td><td></td></tr>'}</table>
-  <h2>Bonus para el final: +${b.total}</h2><table class="sum">${bonusRows(b)}</table>
+  <h2>Bonus conseguidos: +${b.total}</h2><table class="sum">${bonusRows(b)}</table>
   ${help}
   ${S.round>1?'<button class="wide" data-a="reopen">Corregir la ronda anterior</button>':''}<button class="wide" data-a="new">Nueva partida</button>
   <button class="main" data-a="no">Volver a la partida</button>`;
@@ -170,7 +186,7 @@ function end(){
   <tr><td>Puntos de las rondas</td><td>${r.s.score}</td></tr>${bonusRows(r.b)}</table></div>`).join('')}
   <button class="wide" data-a="reopen">Corregir la última ronda</button><button class="main" data-a="new">Nueva partida</button>`;
 }
-function render(){$.innerHTML=!S?setup():S.over?end():game()}
+function render(){$.className=S&&!S.over?'play':'';$.innerHTML=!S?setup():S.over?end():game()}
 function toast(msg,fn){
   clearTimeout(timer);undo=fn||null;
   toastEl.innerHTML=`<span>${esc(msg)}</span>${fn?'<button data-a="undo">Deshacer</button>':''}`;
@@ -180,9 +196,9 @@ function summary(n,res,revert){
   ask=revert;const top=Math.max(1,...res.map(r=>r.to));
   dlg.className='sheet';
   dlg.innerHTML=`<div class="grab" aria-hidden="true"></div><h2 tabindex="-1" autofocus>Ronda ${n} sumada</h2>
-  ${res.map((r,i)=>`<div class="res"><div class="row"><span><b>${esc(r.name)}</b><br><span class="mute">Tenía ${r.from} · <em>+${r.pts}</em> fichas · <em class="neg">−${r.pen}</em> suelo</span></span><strong data-from="${r.from}" data-to="${r.to}">${r.from}</strong></div>
+  ${res.map((r,i)=>`<div class="res"><div class="row"><span><b>${esc(r.name)}</b><br><span class="mute">Tenía ${r.from} · <em>+${r.pts}</em> fichas · <em class="neg">−${r.pen}</em> suelo${r.extra?` · <em>+${r.extra}</em> bonus`:''}</span></span><strong data-from="${r.from}" data-to="${r.to}">${r.from}</strong></div>
   <div class="bar" aria-hidden="true"><i class="p${i}" style="transform:scaleX(${r.to/top})"></i></div></div>`).join('')}
-  <p>${S.over?'<b>Hay una fila completa: fin de la partida.</b> Ahora se añaden los bonus.':'Nadie ha completado una fila todavía: sigue la ronda '+S.round+'.'}</p>
+  <p>${S.over?'<b>Hay una fila completa: fin de la partida.</b> Los bonus ya están sumados.':'Nadie ha completado una fila todavía: sigue la ronda '+S.round+'.'}</p>
   <button class="main" data-a="ok">${S.over?'Ver el ganador':'Empezar ronda '+S.round}</button>
   <button class="wide plain" data-a="yes">Deshacer y corregir</button>`;
   dlg.showModal();
@@ -230,7 +246,7 @@ document.addEventListener('click',e=>{
   else if(d.floor){const p=S.players[tab],m=+d.floor;p.floor=p.floor===m?m-1:m;toastEl.hidden=true}
   else if(d.a==='close'){
     const before=copy(S),t=tab,n=S.round;toastEl.hidden=true;
-    const res=S.players.map(p=>{const v=preview(p);return{name:p.name,from:v.base.score,pts:v.pts,pen:v.pen,to:v.score}});
+    const res=S.players.map(p=>{const v=preview(p);return{name:p.name,from:total(v.base.score,v.base.wall),pts:v.pts,pen:total(v.base.score,v.base.wall)+v.pts+(bonus(v.wall).total-bonus(v.base.wall).total)-total(v.score,v.wall),extra:bonus(v.wall).total-bonus(v.base.wall).total,to:total(v.score,v.wall)}});
     S.players.forEach(p=>{p.hist.push({t:p.pending,f:p.floor});p.pending=[];p.floor=0});
     if(S.players.some(p=>bonus(replay(p).wall).rows))S.over=true;else S.round++;
     tab=0;scrollTo(0,0);save();render();
