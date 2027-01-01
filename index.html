@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Marcador">
-<meta name="theme-color" content="#f3f5fb">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Marcador para Azul</title>
@@ -66,6 +66,42 @@ dialog{border:0;border-radius:22px;padding:20px;width:min(340px,calc(100% - 32px
 dialog::backdrop{background:#16213e80}
 dialog .row{margin-top:16px}
 .danger{background:#c93545;border-color:#c93545;color:#fff;font-weight:700}
+
+/* iOS */
+:root{--bg:#f2f2f7;--ink:#111426;--mute:#5c6072;--line:#3c3c4326;--card:#fff;--acc:#2148c0;--link:#2148c0}
+html{background:var(--bg)}
+body{padding-bottom:calc(env(safe-area-inset-bottom) + 160px)}
+h1{color:var(--ink);font-size:2.125rem}
+.card{border-radius:20px;box-shadow:none}
+.tabs{gap:4px;padding:4px;border-radius:18px;background:#78788024}
+.tabs button{border:0;background:transparent;border-radius:14px}
+.tabs .on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px #0002}
+.tabs b{font-size:1.25rem}.tabs .av{width:10px;height:10px;font-size:0;margin-bottom:4px}
+.hero{border-radius:28px;padding:18px 20px;margin-bottom:12px;color:#fff;box-shadow:0 14px 30px -12px #10183a80}
+.hero.p0{background:linear-gradient(150deg,#3b74f2,#1b3596)}.hero.p1{background:linear-gradient(150deg,#d63c57,#8c1d45)}
+.hero.p2{background:linear-gradient(150deg,#0f7f76,#07484f)}.hero.p3{background:linear-gradient(150deg,#7c4fd6,#47248c)}
+.hero small{display:block;font-weight:700;opacity:.9}.hero b{font-size:4rem;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}
+.hero .next{text-align:right;background:#ffffff26;border-radius:18px;padding:8px 14px}.hero .next b{font-size:2rem;margin-right:6px}.hero .next span{font-weight:800}
+.goal{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:700}
+.pips{display:flex;gap:4px}.pips i{width:18px;height:8px;border-radius:4px;background:#ffffff4d}.pips i.on{background:#fff}
+.hero p{font-size:.8rem;opacity:.9;margin-top:6px}
+.t{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent);background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.t.new,.t.old{background:linear-gradient(160deg,color-mix(in srgb,var(--c),#fff 18%),var(--c));box-shadow:0 4px 10px -3px color-mix(in srgb,var(--c) 70%,transparent)}
+.main{border-radius:999px}
+.dock{background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--line);border-radius:28px 28px 0 0}
+dialog{background:var(--card)}
+dialog.sheet{width:100%;max-width:520px;max-height:90vh;margin:auto auto 0;border-radius:32px 32px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom) + 12px);animation:sheet 350ms var(--ease)}
+dialog.sheet h2{font-size:1.5rem;outline:0}
+@keyframes sheet{from{transform:translateY(100%)}}
+.grab{width:36px;height:5px;border-radius:3px;background:#78788066;margin:0 auto 14px}
+.res{padding:10px 0;border-bottom:.5px solid var(--line)}.res strong{font-size:2.4rem;color:var(--link);font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:3px;background:#78788024;overflow:hidden}.bar i{display:block;height:100%;transform-origin:left;animation:grow 900ms var(--ease)}
+@keyframes grow{from{transform:scaleX(0)}}
+.bar .p0{background:#2f62e0}.bar .p1{background:#c93545}.bar .p2{background:#0f7c72}.bar .p3{background:#7c4fd6}
+.wide.plain{background:transparent;border:0;color:var(--link);font-weight:700;margin:4px 0 0}
+@media(prefers-color-scheme:dark){
+:root{--bg:#000;--ink:#f5f5fa;--mute:#a9abbd;--line:#ffffff26;--card:#1c1c1e;--link:#8fadff;color-scheme:dark}
+.note{background:#43360f}.c3{--c:#5a6690}strong{color:var(--link)}em{color:#4bd6a0}em.neg{color:#ff7d88}.t{color:color-mix(in srgb,var(--c) 60%,#fff)}.t.new,.t.old{color:#fff}.t.c1.new,.t.c1.old,.t.c4.new,.t.c4.old{color:#16213e}}
 </style>
 </head>
 <body>
@@ -90,6 +126,7 @@ function runs(w,i){
   const run=(dr,dc)=>{let n=0,y=r+dr,x=c+dc;while(y>=0&&y<5&&x>=0&&x<5&&w[y*5+x]){n++;y+=dr;x+=dc}return n};
   return {h:1+run(0,-1)+run(0,1), v:1+run(-1,0)+run(1,0)};
 }
+const best=w=>Math.max(...five.map(r=>five.filter(c=>w[r*5+c]).length));
 function tilePoints(w,i){const {h,v}=runs(w,i);return h===1&&v===1?1:(h>1?h:0)+(v>1?v:0)}
 /* Coloca las fichas de una ronda, de la fila de arriba a la de abajo */
 function applyRound(w,score,tiles,floor){
@@ -134,6 +171,12 @@ function game(){
   return `<div class="row"><h1>Ronda ${S.round}</h1><button data-a="new">Nueva partida</button></div>
   <div class="tabs">${S.players.map((q,i)=>{const s=replay(q).score;return `<button data-tab="${i}" class="${i===tab?'on':''}" aria-pressed="${i===tab}"><span class="av p${i}">${esc([...q.name][0].toUpperCase())}</span>${esc(q.name)}<b>${s}</b>${gain?`<u>${gain[i]>0?'+':''}${gain[i]}</u>`:''}</button>`}).join('')}</div>
   ${ends?'<p class="note" role="status">Hay una fila completa: la partida termina al cerrar esta ronda.</p>':''}
+  <section class="hero p${tab}" aria-label="Marcador de ${esc(p.name)}">
+    <div class="row"><div><small>Puntos de ${esc(p.name)}</small><b>${v.base.score}</b></div>
+    <div class="next"><small>Al cerrar la ronda</small><b>${v.score}</b><span>${v.score-v.base.score>=0?'+':'−'}${Math.abs(v.score-v.base.score)}</span></div></div>
+    <div class="goal"><span>Fila más avanzada: ${best(v.wall)} de 5</span><span class="pips" aria-hidden="true">${five.map(k=>`<i class="${k<best(v.wall)?'on':''}"></i>`).join('')}</span></div>
+    <p>La partida acaba cuando alguien completa una fila, no al llegar a una puntuación.</p>
+  </section>
   <div class="card"><h2>Mural de ${esc(p.name)}</h2><div class="wall">${v.wall.map((_,i)=>{
     const old=v.base.wall[i], nw=p.pending.includes(i), k=color(i);
     return `<button class="t c${k} ${old?'old':nw?'new':''} ${i===fresh?'in':''}" data-cell="${i}" aria-pressed="${!!(old||nw)}" aria-label="${COLORS[k]}, fila ${(i/5|0)+1}, columna ${i%5+1}${old?', colocada en la ronda '+v.base.at[i]:''}">${MARK[k]}${nw?`<i>+${v.each[i]}</i>`:''}</button>`}).join('')}</div>
@@ -146,7 +189,7 @@ function game(){
   ${v.pen?`<tr><td>Suelo</td><td>−${v.pen}</td></tr>`:''}</table></div>
   <div class="card"><h2>Bonus para el final: +${b.total}</h2><table class="sum">${bonusRows(b)}</table></div>
   ${S.round>1?'<button class="wide" data-a="reopen">Corregir la ronda anterior</button>':''}${help}
-  <div class="dock"><div class="row"><span><em>+${v.pts}</em> fichas · <em class="neg">−${v.pen}</em> suelo</span><span>Quedará con <strong>${v.score}</strong></span></div>
+  <div class="dock"><div class="row"><span><em>+${v.pts}</em> fichas · <em class="neg">−${v.pen}</em> suelo</span><span>Se suman al cerrar la ronda</span></div>
   ${tab<n-1?`<button class="main" data-a="next">Siguiente: ${esc(S.players[tab+1].name)}</button>`:`<button class="main" data-a="close">Cerrar ronda ${S.round}</button>`}</div>`;
 }
 function end(){
@@ -164,8 +207,22 @@ function toast(msg,fn){
   toastEl.innerHTML=`<span>${esc(msg)}</span>${fn?'<button data-a="undo">Deshacer</button>':''}`;
   toastEl.hidden=false;timer=setTimeout(()=>{toastEl.hidden=true},fn?8000:3000);
 }
+function summary(n,res,revert){
+  ask=revert;const top=Math.max(1,...res.map(r=>r.to));
+  dlg.className='sheet';
+  dlg.innerHTML=`<div class="grab" aria-hidden="true"></div><h2 tabindex="-1" autofocus>Ronda ${n} sumada</h2>
+  ${res.map((r,i)=>`<div class="res"><div class="row"><span><b>${esc(r.name)}</b><br><span class="mute">Tenía ${r.from} · <em>+${r.pts}</em> fichas · <em class="neg">−${r.pen}</em> suelo</span></span><strong data-from="${r.from}" data-to="${r.to}">${r.from}</strong></div>
+  <div class="bar" aria-hidden="true"><i class="p${i}" style="transform:scaleX(${r.to/top})"></i></div></div>`).join('')}
+  <p>${S.over?'<b>Hay una fila completa: fin de la partida.</b> Ahora se añaden los bonus.':'Nadie ha completado una fila todavía: sigue la ronda '+S.round+'.'}</p>
+  <button class="main" data-a="ok">${S.over?'Ver el ganador':'Empezar ronda '+S.round}</button>
+  <button class="wide plain" data-a="yes">Deshacer y corregir</button>`;
+  dlg.showModal();
+  const els=[...dlg.querySelectorAll('strong[data-to]')], still=matchMedia('(prefers-reduced-motion:reduce)').matches;let t0;
+  const step=t=>{t0??=t;const k=still?1:Math.min(1,(t-t0)/900),e=1-(1-k)**3;els.forEach(el=>el.textContent=Math.round(+el.dataset.from+(el.dataset.to-el.dataset.from)*e));if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
 function confirmAsk(title,text,action,fn){
-  ask=fn;dlg.innerHTML=`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row"><button data-a="no">Cancelar</button><button class="danger" data-a="yes">${esc(action)}</button></div>`;
+  dlg.className='';ask=fn;dlg.innerHTML=`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row"><button data-a="no">Cancelar</button><button class="danger" data-a="yes">${esc(action)}</button></div>`;
   dlg.showModal();
 }
 dlg.addEventListener('cancel',()=>{ask=null});
@@ -174,6 +231,7 @@ document.addEventListener('input',e=>{if(e.target.dataset.name){names[+e.target.
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
+  if(d.a==='ok'){ask=null;dlg.close();if(S.over)render();return}
   if(d.a==='no'){ask=null;dlg.close();return}
   if(d.a==='yes'){const fn=ask;ask=null;dlg.close();fn&&fn()}
   else if(d.a==='undo'){undo&&undo();undo=null;toastEl.hidden=true}
@@ -201,13 +259,14 @@ document.addEventListener('click',e=>{
   }
   else if(d.floor){const p=S.players[tab],m=+d.floor;p.floor=p.floor===m?m-1:m;toastEl.hidden=true}
   else if(d.a==='close'){
-    const before=copy(S),t=tab;toast('Ronda '+S.round+' cerrada',()=>{S=before;tab=t});
-    gain=S.players.map(p=>{const v=preview(p);return v.score-v.base.score});
+    const before=copy(S),t=tab,n=S.round;toastEl.hidden=true;
+    const res=S.players.map(p=>{const v=preview(p);return{name:p.name,from:v.base.score,pts:v.pts,pen:v.pen,to:v.score}});
     S.players.forEach(p=>{p.hist.push({t:p.pending,f:p.floor});p.pending=[];p.floor=0});
     if(S.players.some(p=>bonus(replay(p).wall).rows))S.over=true;else S.round++;
-    tab=0;scrollTo(0,0);
+    tab=0;scrollTo(0,0);save();render();
+    summary(n,res,()=>{S=before;tab=t});return;
   }
-  save();render();fresh=-1;gain=null;
+  save();render();fresh=-1;
 });
 document.addEventListener('touchstart',()=>{},{passive:true});
 render();
